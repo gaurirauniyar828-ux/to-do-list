@@ -1,0 +1,114 @@
+.auth-form {
+    display: grid;
+    width: min(100% - 36px, 420px);
+    gap: 14px;
+    margin: auto;
+    padding: 34px;
+    border: 1px solid #e6e9f1;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 16px 45px #26314a12;
+    color: #253047;
+    text-align: left;
+}
+
+.auth-form h2 {
+    margin: 0 0 5px;
+    color: #1c263b;
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -.8px;
+    text-align: center;
+}
+
+.auth-form input {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid #dfe4ed;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #253047;
+    padding: 11px 13px;
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.auth-form input::placeholder {
+    color: #9aa3b3;
+}
+
+.auth-form input:focus {
+    border-color: #7780ed;
+    box-shadow: 0 0 0 3px #7780ed1c;
+}
+
+.auth-form button {
+    min-height: 46px;
+    margin-top: 3px;
+    border: 0;
+    border-radius: 10px;
+    background: #5b65e8;
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+}
+
+.auth-form button:hover {
+    background: #4b55d3;
+    transform: translateY(-1px);
+}
+
+.auth-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+.auth-form p {
+    margin: 3px 0 0;
+    color: #7e879a;
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-form .auth-notice {
+    margin: 0;
+    border: 1px solid #f0caca;
+    border-radius: 9px;
+    background: #fff6f6;
+    color: #ad4242;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.auth-form a,
+.auth-form span {
+    color: #535ddd;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-form a:hover,
+.auth-form span:hover {
+    text-decoration: underline;
+}
+
+.session-check {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    color: #737d92;
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (max-width: 480px) {
+    .auth-form {
+        padding: 26px 22px;
+    }
+}
