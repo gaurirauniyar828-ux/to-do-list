@@ -1,8 +1,25 @@
-# To-Do List API
+# To-Do List
 
-A REST API for creating and managing to-do tasks. The server is built with
-Node.js and Express, and uses Mongoose to store and retrieve tasks in MongoDB.
-The included Postman collection can be used to try the endpoints.
+A full-stack task manager with a React and Vite frontend and a Node.js,
+Express, and MongoDB backend. Users can create an account, sign in, and manage
+their own tasks, including descriptions, due dates, and completion status.
+
+## Features
+
+- Sign up with a username, email address, and password; sign in with either
+  username or email.
+- Authenticate with a JWT stored in an HttpOnly cookie.
+- Create, view, update, complete, and delete tasks.
+- Search and filter tasks in the dashboard.
+- Keep each user's task data scoped to their account.
+- Use the REST API directly or try its endpoints with the included Postman
+  collection.
+
+## Technology
+
+- **Frontend:** React, Vite, React Router, Axios
+- **Backend:** Node.js, Express, Mongoose, MongoDB
+- **Authentication:** JWT and bcrypt
 
 ## What a task contains
 
@@ -20,6 +37,10 @@ Each task has:
 
 ## Project files
 
+- `to-do-ui/` contains the React application. Its API client is in
+  `to-do-ui/src/api/apiclient.js`, authentication state is managed in
+  `to-do-ui/src/context/`, and the login, signup, and dashboard pages are in
+  `to-do-ui/src/pages/`.
 - `server/index.js` creates the Express application, loads environment
   variables, enables CORS and JSON request parsing, registers the task routes,
   and starts the server after connecting to MongoDB. It also provides a
@@ -51,90 +72,97 @@ Each task has:
 - `.gitignore` excludes `node_modules` and environment files. The `.env` file
   is local configuration and should not be committed or shared.
 
-## How a request works
+## Authentication and request flow
 
-1. `server/index.js` loads the environment variables and creates the Express
-   app. `express.json()` parses incoming JSON request bodies, and CORS is
-   enabled for cross-origin requests.
-2. The app mounts `server/routes/authRouter.js` at `/api/auth` for account
-   signup, login, session checks, and logout, and mounts
-   `server/routes/taskroutes.js` at `/api/tasks`.
-3. Login sets an HttpOnly JWT cookie. The browser sends it with credentialed
-   API requests, and the auth middleware verifies it before task routes run.
-4. A route reads the request body, URL parameters, or query string, then calls
-   a Mongoose method such as `Task.create`, `Task.find`, or `Task.findById`.
-5. Mongoose applies the relevant schema and communicates with MongoDB.
-6. The route returns a JSON response and status code. Route errors are passed
-   to Express's error handler; malformed JSON gets a `400` response and other
-   unexpected errors get a `500` response.
+1. The frontend checks the current session with `GET /api/auth/me` when it
+   starts. The dashboard is shown only when the session is authenticated.
+2. Signup creates an account. The frontend then signs in with the new account.
+   Login verifies the password and sets a one-day JWT in an HttpOnly cookie.
+3. Axios sends requests with browser credentials enabled. The backend verifies
+   the cookie before serving task routes. The token is not stored in
+   JavaScript-readable local storage.
+4. Task routes validate input and scope database operations to the signed-in
+   user's account. MongoDB stores the task records.
+5. The frontend reports request errors and updates task state after successful
+   API responses.
 
 ## Setup and run
 
-You need Node.js and access to a MongoDB database.
+You need Node.js, npm, and access to a MongoDB database (local or hosted).
+Run the frontend and backend in separate terminals from the project root.
 
-1. Open a terminal in the `server` directory:
+### 1. Configure and start the backend
 
-   ```sh
-   cd server
-   ```
+Create a local `server/.env` file:
 
-2. Install the dependencies:
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/todo-list
+JWT_SECRET=replace-with-a-long-random-secret
+PORT=4000
+FRONTEND_ORIGIN=http://localhost:5173
+COOKIE_SAME_SITE=lax
+```
 
-   ```sh
-   npm install
-   ```
+Use your own MongoDB connection string and a long, random, private JWT secret.
+The `.env` file contains secrets and must not be committed. The backend reads
+`MONGO_URI`, `JWT_SECRET`, `PORT`, `FRONTEND_ORIGIN`, and
+`COOKIE_SAME_SITE`. `PORT` defaults to `8000`; `FRONTEND_ORIGIN` defaults to
+the local Vite origins `http://localhost:5173` and
+`http://127.0.0.1:5173`.
 
-3. Create a local `server/.env` file with your MongoDB connection string. For
-   example:
+From the project root, install backend dependencies and start the server:
 
-   ```env
-   MONGO_URI=mongodb://127.0.0.1:27017/todo-list
-   JWT_SECRET=replace-with-a-long-random-secret
-   PORT=4000
-   FRONTEND_ORIGIN=http://localhost:5173
-   COOKIE_SAME_SITE=lax
-   ```
+```sh
+cd server
+npm install
+npm run dev
+```
 
-   Replace the example connection string with the address for your own MongoDB
-   instance and set `JWT_SECRET` to a private random value. `PORT` defaults to
-   `8000`; `FRONTEND_ORIGIN` defaults to local Vite origins.
+For a non-watching start, use `npm start`. The server waits for a successful
+MongoDB connection before listening. With the example `PORT=4000`, check the
+health endpoint at `http://localhost:4000/`:
 
-4. Start the server:
+```sh
+curl http://localhost:4000/
+```
 
-   ```sh
-   npm run dev
-   ```
+The server defaults to port `8000` if `PORT` is not set. The frontend's
+default API URL uses port `4000`, so either set the backend `PORT=4000` as
+above or configure the frontend API URL to match the backend.
 
-   Or use `npm start` to start it without the development file watcher. The
-   API is available at `http://localhost:4000` with the example configuration.
+### 2. Start the frontend
 
-   Startup logs `MongoDB Connected` only after a successful database
-   connection. Confirm the API responds with:
+In a second terminal, from the project root:
 
-   ```sh
-   curl http://localhost:4000/
-   ```
+```sh
+cd to-do-ui
+npm install
+npm run dev
+```
 
-   The response should be `200` with a message that the API is running.
+The development server prints the local frontend URL (normally
+`http://localhost:5173`). By default, the frontend sends API requests to
+`http://<current-hostname>:4000/api`. To use another API URL, set
+`VITE_API_BASE_URL` in `to-do-ui/.env.local`, for example:
 
-5. To run the frontend, open a second terminal:
+```env
+VITE_API_BASE_URL=http://localhost:8000/api
+```
 
-   ```sh
-   cd to-do-ui
-   npm install
-   npm run dev
-   ```
+For deployments, configure `FRONTEND_ORIGIN` to the frontend's exact origin
+and `VITE_API_BASE_URL` to the backend API URL. If the frontend and backend
+are on different sites, configure cookies appropriately; `SameSite=None`
+requires secure cookies over HTTPS.
 
-   The frontend defaults to `http://localhost:4000/api`. Set
-   `VITE_API_BASE_URL` in `to-do-ui/.env.local` if the API uses another URL.
+### Optional: assign existing unowned tasks
 
-6. If upgrading a database that already contains unowned tasks, assign them
-   once to the account that should own them:
+Only for a database containing legacy tasks without an owner, run this once
+with the username that should own them:
 
-   ```sh
-   cd server
-   npm run migrate:unowned-tasks -- your-username
-   ```
+```sh
+cd server
+npm run migrate:unowned-tasks -- your-username
+```
 
 ## API endpoints
 
